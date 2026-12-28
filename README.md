@@ -24,7 +24,7 @@ red MeshCore en Santander, Colombia, medido con la app MeshCore One (iphone) en 
     - [Nota técnica: ¿por qué el driven es más largo que el reflector?](#nota-técnica-por-qué-el-driven-es-más-largo-que-el-reflector)
   - [Lista de materiales (BOM)](#lista-de-materiales-bom)
     - [Herramientas usadas](#herramientas-usadas)
-  - [Piezas impresas en 3D (v2)](#piezas-impresas-en-3d-v2)
+  - [Piezas impresas en 3D (v4, cápsula de dipolo)](#piezas-impresas-en-3d-v4-cápsula-de-dipolo)
   - [Construcción](#construcción)
   - [Medición y ajuste](#medición-y-ajuste)
   - [Prueba de campo](#prueba-de-campo)
@@ -140,28 +140,36 @@ modelo ni de la medición; tiene una explicación técnica:
 - Multímetro (continuidad)
 - *(Se requiere NanoVNA)*
 
-## Piezas impresas en 3D (v2)
+## Piezas impresas en 3D (v4, cápsula de dipolo)
 
-Archivos en [`files/`](files/), generados con `files/build_boom.py` (CadQuery). Medidas en mm, sección de boom 8.9 (ancho) × 11 (alto).
+Archivos en [`files/`](files/), generados con `files/build_boom.py` (CadQuery) para 3 y 5 elementos. Medidas en mm, boom 8.9 (ancho) × 11 (alto).
 
 | Archivo | Qué es |
 |---------|--------|
-| `Yagi_915MHz_v2.stl` | Boom de 212 mm (de X = −12 a 200, reflector en X = 0). Punta redondeada, aristas con chaflán, indicativo **HJ7-RMN** grabado y tramo cuadrado para el soporte GoPro. |
-| `sd_yagi_915mhz_sizing_block_v2.stl` | Bloque de corte de varillas, 22.2 × 191 × 5. |
-| `sd_yagi_gopro_mount_v2.stl` | Manguito de 15 mm para el boom con horquilla GoPro de 2 puntas (hueco 3.2, agujero Ø5). |
+| `sd_yagi_915mhz_hole_coupon_v4.stl` | **Imprimir primero.** Huecos de 3.1 / 3.2 / 3.3 para comprobar la impresora. |
+| `Yagi_915MHz_3el_v4.stl` / `Yagi_915MHz_5el_v4.stl` | Boom con bandeja para la cápsula y canal del coax por debajo. |
+| `sd_yagi_915mhz_dipole_capsule_v4.stl` | Cápsula del dipolo (9 × 24 × 9), igual para 3 y 5 elementos. |
+| `sd_yagi_915mhz_dipole_lid_v4.stl` | Tapa de la cámara de soldadura. |
+| `sd_yagi_915mhz_3el_sizing_block_v4.stl` / `..._5el_...` | Bloque de corte. |
+| `sd_yagi_gopro_mount_v4.stl` | Soporte GoPro de hueco cuadrado, para la cola cuadrada del boom v4. |
+| `armado_3el.stl` / `armado_5el.stl` | Conjunto armado **solo para visualizar** (no imprimir). No lo genera el script. |
 
-**Boom**
-- Reflector (X = 0) y director (X = 71.1): un agujero pasante de Ø3.2 mm a lo ancho del boom.
-- Driven (X = 46.5): nicho de 9.6 mm (regleta 8 mm + 1 de tolerancia + 0.3 de holgura por lado) con aletas: una bandeja de 22.6 mm de ancho (Y), con piso de 2 mm y dos paredes de 2 mm a los lados, hasta el eje del alambre, que sostiene la regleta de 22 mm. La regleta sobresale arriba y por los lados.
-- Alineación: el eje de la varilla queda a la misma altura (Z = 8.0) en los 3 elementos. La fija el nicho (piso de 2 mm + 6 mm de la base de la regleta al eje del alambre de Ø3: 5 medidos + 1 de pegamento), y los dos agujeros se perforan a esa altura.
-- Medidas tomadas de la regleta: `BLOCK_X` (9 mm, ancho a lo largo del boom), `BLOCK_Y` (22 mm, largo), `TUNNEL_Z` (6 mm, de la base al eje del alambre) y `WALL` (2 mm, aletas). Se cambian en `build_boom.py`.
+**Huecos:** todos los que reciben varilla miden **3.2 mm (3.0 +0.2)** en el modelo y tienen el eje a **Z = 8.0**. La medida impresa depende de la impresora: si en el cupón la varilla no entra en el hueco de 3.2, cambie `HOLE_D` en el script y regenere.
 
-**Bloque de corte**
-- 3 ranuras cerradas de 3.4 mm, con la longitud grabada debajo: **R** 153.3, **D** 158.6 y **T** 139.6. Cada ranura mide la longitud nominal + 0.4 mm. Se corta la varilla un poco larga y se lima hasta que cae justa. El driven se ajusta luego con el NanoVNA.
-- Línea central en las 3 ranuras. En reflector y director hay además dos marcas a 4.45 mm (medio ancho de boom) a cada lado del centro: son las caras del boom al armar, y sirven para centrar la varilla.
+**Dipolo**
+- Los brazos deben ser de **cobre o latón** de 3 mm: el aluminio no se suelda con estaño común. Reflector y directores pueden seguir en aluminio.
+- Cortar dos brazos un poco largos. El largo nominal de cada uno es (D − 1) / 2: **78.8** en 3 el. y **78.4** en 5 el. La separación entre puntas es de 1 mm.
+- La ranura **D** del bloque es el largo total punta a punta, para verificar los dos brazos ya puestos.
+- La cápsula cambia la alimentación respecto a la versión con bornera: **ajustar con NanoVNA**, recortando ambos brazos por igual. El SWR 1.25 medido es de la versión con bornera.
 
-**Soporte GoPro**
-- Va sobre el tramo cuadrado del lado del director; el boom largo permite deslizarlo para balancear la antena.
+**Polarización**
+La cola del boom (detrás del reflector) es cuadrada, 11 × 11, igual que el hueco del soporte. Saque el soporte, gírelo 90° y vuelva a meterlo para cambiar entre polarización horizontal y vertical. El coax sale del canal justo delante del soporte.
+
+**Armado**
+1. Pegar la cápsula en la bandeja, con la ranura inferior hacia el reflector.
+2. Subir el RG316 por la canal inferior hasta la cámara.
+3. Meter cada brazo hasta el tope; soldar el vivo a uno y la malla al otro, entre los topes y las paredes.
+4. Comprobar con multímetro que no haya corto, ajustar con NanoVNA y cerrar con la tapa y silicona.
 
 **Regenerar**
 
@@ -169,6 +177,12 @@ Archivos en [`files/`](files/), generados con `files/build_boom.py` (CadQuery). 
 pip install cadquery
 cd files && python3 build_boom.py
 ```
+
+El script comprueba que las varillas pasen libres, que los brazos hagan tope, que la cápsula quepa y que la canal no toque los agujeros.
+
+La arquitectura de soporte de dipolo se inspira en la [Yagi 1.2–1.3 GHz de StuntDouble](https://www.thingiverse.com/thing:3373089) (CC BY); la geometría es propia.
+
+Los STL v2/v3 (con bornera) se conservan en `files/`; sus scripts están en el historial de git.
 
 ## Construcción
 
